@@ -49,6 +49,11 @@ export type PokemonTraducido = {
   movimientos: string[];
   /** Dónde se consiguió, con el nombre que le da el juego («Ruta 10 Norte»); null si no se sabe */
   sitio: string | null;
+  /**
+   * La parte concreta del sitio, cuando el juego la guarda: en la 7ª, «Afueras
+   * de Hauoli» dentro de «Ruta 1». Va antes que `sitio` al buscar la zona del mapa
+   */
+  parteDelSitio?: string | null;
   /** Cuándo se consiguió (ISO), o null */
   recibido: string | null;
   /** Lo que no se ha podido traducir, para avisar en vez de perderlo sin decir nada */
