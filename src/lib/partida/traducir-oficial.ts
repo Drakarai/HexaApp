@@ -45,6 +45,18 @@ const LUGARES: Record<Familia, string | null> = {
   usum: "sm",
 };
 
+/**
+ * En la 7ª cada sitio del juego son dos textos seguidos: el número par es el
+ * general («Ruta 1», el que sale en la ficha) y el impar de detrás, la parte en
+ * la que se capturó («Afueras de Hauoli»), que es la que suele tener su propia
+ * zona en el mapa. No todos la llevan («Ruta 2» no). Del 194 al 197 son los
+ * nombres de las islas, sin partes.
+ */
+function parteEnLa7a(lugar: number): string | null {
+  if (lugar % 2 !== 0 || (lugar >= 194 && lugar <= 197) || lugar >= 30000) return null;
+  return T.lugares.sm?.[String(lugar + 1)] ?? null;
+}
+
 export function traducirOficial(p: PokemonOficial, familia: Familia): PokemonTraducido | null {
   const especie = NOMBRE_POR_DEX.get(p.especie);
   if (!especie) return null;
@@ -82,6 +94,7 @@ export function traducirOficial(p: PokemonOficial, familia: Familia): PokemonTra
 
   const tablaDeLugares = LUGARES[familia];
   const sitio = tablaDeLugares && p.lugar ? (T.lugares[tablaDeLugares]?.[String(p.lugar)] ?? null) : null;
+  const parteDelSitio = tablaDeLugares === "sm" && sitio ? parteEnLa7a(p.lugar!) : null;
 
   return {
     clave: claveDe(p.donde),
@@ -96,6 +109,7 @@ export function traducirOficial(p: PokemonOficial, familia: Familia): PokemonTra
     objeto,
     movimientos: movimientos.slice(0, MOVIMIENTOS_POR_POKEMON),
     sitio,
+    parteDelSitio,
     // Solo el día: a mediodía, para que ningún huso horario lo cambie de fecha
     recibido: p.fecha ? `${p.fecha}T12:00:00.000Z` : null,
     avisos,

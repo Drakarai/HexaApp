@@ -142,6 +142,42 @@ describe("Ruta de una captura nueva", () => {
   });
 });
 
+describe("Ruta de una captura nueva, con la parte del sitio (7ª)", () => {
+  // Como el mapa de Melemele del Hexalocke 3
+  const zonas = [
+    { id: "afueras", name: "Afueras de Hauoli", label: "Afueras de Hauoli" },
+    { id: "afueras2", name: "Afueras de Hauoli", label: "Afueras de Hauoli › Afueras de Hauoli" },
+    { id: "escuela", name: "Escuela de Entrenadores", label: "Afueras de Hauoli › Escuela de Entrenadores" },
+    { id: "r1", name: "Ruta 1", label: "Ruta 1" },
+    { id: "hauoli", name: "Ciudad Hauoli", label: "Ciudad Hauoli" },
+    { id: "comercial", name: "Zona comercial de Ciudad Hauoli", label: "Ciudad Hauoli › Zona comercial de Ciudad Hauoli" },
+    { id: "sotobosque", name: "Cueva Sotobosque", label: "Ruta 2 › Cueva Sotobosque" },
+    { id: "sala-akala", name: "Sala del Dominante", label: "Área Volcánica del Wela › Sala del Dominante" },
+  ];
+  const zonaDe = (sitio: string, parteDelSitio: string | null) =>
+    planear({
+      partida: [{ ...traducidos[0], clave: "x", mote: "Nuevo", sitio, parteDelSitio }],
+      capturas: [],
+      bajasSueltas: [],
+      zonas,
+      cajaDeCaidos: null,
+    }).pasos.map((p) => (p.tipo === "nueva" ? [p.zoneId, p.nota] : null))[0];
+
+  test("la parte, si el mapa tiene una zona para ella", () => {
+    assert.deepEqual(zonaDe("Ruta 1", "Afueras de Hauoli"), ["afueras", null]);
+    // «Escuela Entrenadores» en el juego, «Escuela de Entrenadores» en el mapa
+    assert.deepEqual(zonaDe("Ruta 1", "Escuela Entrenadores"), ["escuela", null]);
+    // La parte y el sitio juntos
+    assert.deepEqual(zonaDe("Ciudad Hauoli", "Zona Comercial"), ["comercial", null]);
+    // Sin parte, el sitio como siempre
+    assert.deepEqual(zonaDe("Ruta 1", null), ["r1", null]);
+  });
+  test("si no, la del sitio con la parte de nota; y la sala de un dominante, solo la de su sitio", () => {
+    assert.deepEqual(zonaDe("Ciudad Hauoli", "Puerto"), ["hauoli", "Ciudad Hauoli · Puerto"]);
+    assert.deepEqual(zonaDe("Cueva Sotobosque", "Sala del Dominante"), ["sotobosque", "Cueva Sotobosque · Sala del Dominante"]);
+  });
+});
+
 describe("El plan", () => {
   const captura = (c: Partial<CapturaParaPlan> & Pick<CapturaParaPlan, "id" | "species">): CapturaParaPlan => ({
     nickname: null,

@@ -189,7 +189,7 @@ function paraVer(paso: PasoDelPlan, cajas: string[], cajaDeCaidos: number | null
       const ruta = paso.zona
         ? `En ${paso.zona}${paso.nota ? ` (nota: «${paso.nota}»)` : ""}`
         : p.sitio
-          ? `Sin ruta: en el juego pone «${p.sitio}», que no está en el mapa`
+          ? `Sin ruta: en el juego pone «${p.parteDelSitio ? `${p.sitio} · ${p.parteDelSitio}` : p.sitio}», que no está en el mapa`
           : "Sin ruta: ponla tú";
       return {
         clave: paso.clave,

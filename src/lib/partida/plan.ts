@@ -154,6 +154,48 @@ export function zonaDelSitio(
   return { zona: mejor.zona, nota: mejor.exacta ? null : sitio.trim() };
 }
 
+/** Partes que el juego pone en varios sitios: la sala de cada prueba y la de cada dominante */
+const PARTES_GENERICAS = new Set(["Sala del Dominante", "Sala de la Prueba"]);
+
+// Sin ellas: «Escuela Entrenadores» del juego es la «Escuela de Entrenadores» del mapa
+const MENUDAS = new Set(["de", "del", "la", "el", "los", "las", "y"]);
+const sinMenudas = (texto: string) => palabras(texto).filter((p) => !MENUDAS.has(p));
+const igual = (a: string[], b: string[]) => a.length === b.length && a.every((p, i) => p === b[i]);
+
+/**
+ * La zona de la parte concreta del sitio («Afueras de Hauoli» en «Ruta 1»), si
+ * el mapa la tiene: llamada como la parte, o como la parte y el sitio juntos
+ * («Zona comercial de Ciudad Hauoli»). Las partes que el juego repite en varios
+ * sitios («Sala del Dominante») solo valen dentro de una zona de ese sitio, para
+ * no mandar el dominante de Melemele a la sala de Akala. Entre varias, primero la
+ * que va dentro de una del sitio y luego la que no cuelga de otra.
+ */
+function zonaDeLaParte(
+  parte: string,
+  sitio: string,
+  zonas: ZonaParaPlan[],
+  generica: boolean,
+): ZonaParaPlan | null {
+  const P = sinMenudas(parte);
+  const S = sinMenudas(sitio);
+  if (!P.length) return null;
+  const dentroDelSitio = (z: ZonaParaPlan) => {
+    const L = sinMenudas(z.label);
+    return S.length > 0 && L.some((_, i) => igual(L.slice(i, i + S.length), S));
+  };
+  const valen = zonas.filter((z) => {
+    const N = sinMenudas(z.name);
+    if (igual(N, [...P, ...S]) || igual(N, [...S, ...P])) return true;
+    return igual(N, P) && (!generica || dentroDelSitio(z));
+  });
+  valen.sort(
+    (a, b) =>
+      Number(dentroDelSitio(b)) - Number(dentroDelSitio(a)) ||
+      Number(b.label === b.name) - Number(a.label === a.name),
+  );
+  return valen[0] ?? null;
+}
+
 const familia = (pokemonId: number | null | undefined, especie: string) => raizDeLaFamilia(pokemonId, especie);
 
 /** El mote para emparejar: el que sea igual a su especie no cuenta como mote */
@@ -362,7 +404,17 @@ export function planear(entrada: {
       caidosEnLaApp.push(nombre);
       continue;
     }
-    const donde = zonaDelSitio(p.sitio, zonas);
+    const deLaParte =
+      p.parteDelSitio && p.sitio
+        ? zonaDeLaParte(p.parteDelSitio, p.sitio, zonas, PARTES_GENERICAS.has(p.parteDelSitio))
+        : null;
+    // Sin zona para la parte, la del sitio general, con la parte de nota para no perderla
+    const delSitio = deLaParte ? null : zonaDelSitio(p.sitio, zonas);
+    const donde = deLaParte
+      ? { zona: deLaParte, nota: null }
+      : delSitio && p.parteDelSitio
+        ? { zona: delSitio.zona, nota: `${p.sitio} · ${p.parteDelSitio}` }
+        : delSitio;
     pasos.push({
       tipo: "nueva",
       clave: p.clave,
