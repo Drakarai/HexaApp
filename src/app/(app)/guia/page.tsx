@@ -2,6 +2,7 @@ import Link from "next/link";
 import { esCreador, requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { PageHeader } from "@/components/page-header";
+import { CREDITOS_DE_SPRITES } from "@/lib/creditos";
 import { cx } from "@/lib/utils";
 import { Icono } from "@/components/icono";
 
@@ -133,6 +134,27 @@ export default async function GuiaPage({
           </p>
         </object>
       </section>
+
+      {/* Quién hizo los dibujos que usa la app (ver lib/creditos.ts) */}
+      <details className="group card mt-5" data-creditos>
+        <summary className="cursor-pointer list-none text-sm font-semibold text-slate-200">
+          <span className="mr-2 inline-block transition group-open:rotate-90">▸</span>
+          Créditos de los sprites
+        </summary>
+        <p className="mt-3 text-sm text-slate-400">
+          Los dibujos de los pokémon que salen en la aplicación los hizo mucha gente de la comunidad. Pokémon y sus
+          nombres son de Nintendo, Game Freak y The Pokémon Company; esta aplicación no tiene nada que ver con ellos.
+        </p>
+        <div className="mt-4 space-y-4">
+          {CREDITOS_DE_SPRITES.map((grupo) => (
+            <section key={grupo.titulo}>
+              <h3 className="text-sm font-semibold text-white">{grupo.titulo}</h3>
+              <p className="text-xs text-slate-500">{grupo.queSeUsa}</p>
+              <p className="mt-1 text-sm text-slate-300">{grupo.nombres.join(", ")}</p>
+            </section>
+          ))}
+        </div>
+      </details>
 
       <p className="mt-5 text-center text-xs text-slate-500">
         ¿Sigues con la duda después de mirarla? Pregúntale a quien organiza el

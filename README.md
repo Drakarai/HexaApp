@@ -108,6 +108,24 @@ tests/           pruebas de las reglas e interfaz/ con Playwright
 guia/            las guías en PDF y cómo se rehacen
 ```
 
+## Créditos de los sprites
+
+Los dibujos de los pokémon son de la comunidad, y la lista completa sale en la
+aplicación (*Guía de uso → Créditos de los sprites*, desde
+[`src/lib/creditos.ts`](src/lib/creditos.ts)):
+
+- **Animated Pokemon Sprites**, el paquete para Pokémon Essentials de
+  Lucidious89, Caruban, Regis, Rod y kayzering: los sprites animados del nº 650
+  en adelante y los iconos de caja. Se basa en el Generation 8 Pack de
+  Golisopod User y en Elite Battle: DX de Luka S.J., con las animaciones de
+  los colaboradores del plugin «Sprites Animados».
+- **Sprite Projects de Smogon** (de X/Y a Escarlata/Púrpura): los sprites al
+  estilo de Blanco y Negro del nº 650 en adelante, y las megas de Leyendas
+  Pokémon: Z-A.
+- **[PokéAPI](https://github.com/PokeAPI/sprites)**: de donde se bajan los
+  sprites de Blanco y Negro, los de HOME y los datos de la Pokédex.
+- **Pokémon Añil**: los dibujos de sus pokémon y objetos propios.
+
 ## Licencia
 
 © 2026 Drakarai. **Todos los derechos reservados**: el código se puede leer,

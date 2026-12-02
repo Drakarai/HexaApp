@@ -7,7 +7,7 @@
 >
 > **Este documento se actualiza con cada cambio.** Ver `CLAUDE.md`.
 
-Última actualización: 30 de noviembre de 2026 (al leer la partida de la 7ª, cada captura nueva va a **la parte del sitio** si el mapa la tiene: «Afueras de Hauoli» en vez de «Ruta 1»).
+Última actualización: 2 de diciembre de 2026 (los créditos de los sprites, en la Guía y en el README).
 
 Esta línea dice **solo lo último**: lo de antes está en la cronología del
 apartado 8, y lo de cada cosa en su fila del apartado 2.
@@ -4102,6 +4102,16 @@ del 1º al 3º y el mejor perdedor 4º.
   negativo.
 - **La gráfica de Puntos** reparte los puntos de puesto por su jornada, como
   hace con los de cada combate.
+
+### Los créditos de los sprites
+
+Los pidió el usuario con la lista de créditos del paquete «Animated Pokemon
+Sprites» y de los proyectos de Smogon. Se contrastó con lo que la app usa de
+verdad (`sprites-animados.py`, `iconos-de-caja.py`, `anil-sprites.py` y lo que se
+baja de PokéAPI) y van **solo los que se usan**: las huellas y los sprites de
+«Following Pokémon» del mismo paquete no salen en la app. Están en
+`lib/creditos.ts`, que pinta la Guía (*Créditos de los sprites*, plegado), y
+resumidos en el README. Si se añade otro paquete de dibujos, se apunta ahí.
 
 ### El Intercambio Prodigioso
 
