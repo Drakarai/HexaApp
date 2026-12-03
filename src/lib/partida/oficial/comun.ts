@@ -95,6 +95,8 @@ export type PartidaOficial = {
   jugador: string | null;
   pokemon: PokemonOficial[];
   cajas: string[];
+  /** Las MTs del bolsillo de MT, por número (1 = MT01), si el juego se sabe leer; ver lib/mts.ts */
+  mts?: number[];
 };
 
 export class PartidaOficialNoValida extends Error {}

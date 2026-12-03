@@ -165,5 +165,9 @@ export function partidaOficialDelNavegador(entrada: unknown): PartidaOficial | n
     jugador: typeof e.jugador === "string" ? e.jugador.slice(0, 24) : null,
     pokemon,
     cajas: (Array.isArray(e.cajas) ? e.cajas : []).slice(0, 200).map((c, i) => (typeof c === "string" ? c.slice(0, 30) : `Caja ${i + 1}`)),
+    // Sin bolsillo leído, sin MTs: no es lo mismo que «no tiene ninguna»
+    ...(Array.isArray(e.mts)
+      ? { mts: [...new Set(e.mts.slice(0, 200).map((m) => entero(m, 199)).filter((m): m is number => Boolean(m)))].sort((a, b) => a - b) }
+      : {}),
   };
 }

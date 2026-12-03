@@ -124,6 +124,7 @@ aplicación (*Guía de uso → Créditos de los sprites*, desde
   Pokémon: Z-A.
 - **[PokéAPI](https://github.com/PokeAPI/sprites)**: de donde se bajan los
   sprites de Blanco y Negro, los de HOME y los datos de la Pokédex.
+- **WikiDex**: los discos de MT de cada tipo, los de Escarlata y Púrpura.
 - **Pokémon Añil**: los dibujos de sus pokémon y objetos propios.
 
 ## Licencia
