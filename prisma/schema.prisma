@@ -802,6 +802,18 @@ model Participant {
    */
   motivoDeSalida String?
   /**
+   * Las MTs que tiene en su partida, por número (1 = MT01; las MO, de la 101
+   * en adelante, como en PokéAPI). Se ponen al día al leer la partida o
+   * tocándolas a mano en la pestaña MTs de Equipo y PC.
+   */
+  mtsConseguidas Int[]     @default([])
+  /**
+   * Qué movimiento lleva cada MT **en su ROM**, en un locke random: el slug de
+   * la MT01, el de la MT02… Cada ROM tiene la suya, así que va por jugador; se
+   * saca de su code.bin en el navegador (lib/mts.ts). Vacío, la del juego.
+   */
+  mtsDeLaRom     String[]  @default([])
+  /**
    * El título que lleva puesto **en este locke** (una concesión suya: uno
    * general o uno de este locke). Vacío, el general que lleve puesto. Sin
    * clave foránea a propósito, como `TitleAward.equipped`: si la concesión se

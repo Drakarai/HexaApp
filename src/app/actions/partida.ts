@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { comprobarVidas } from "@/lib/vidas-servidor";
 import { avisoDeVidas } from "@/lib/vidas";
 
@@ -96,7 +97,7 @@ async function prepararPlan(entrada: Entrada) {
   if (!formato) throw new Error("En este locke no se pueden leer partidas: es de un fangame o no tiene juego elegido.");
 
   const desconocidos: string[] = [];
-  let partida: { jugador: string | null; cajas: string[]; familia?: string };
+  let partida: { jugador: string | null; cajas: string[]; familia?: string; mts?: number[] };
   let traducidos: PokemonTraducido[];
   if (formato.tipo === "anil") {
     const leida = partidaDelNavegador(entrada.partida);
@@ -291,7 +292,12 @@ export async function aplicarPartidaAction(
   entrada: Entrada & { claves: string[] },
 ): Promise<{ error?: string; aviso?: string }> {
   try {
-    const { user, participant, competicion, plan } = await prepararPlan(entrada);
+    const { user, participant, competicion, plan, partida } = await prepararPlan(entrada);
+    // Las MTs de la Mochila, si el juego se sabe leer: van aparte de los pokémon (pestaña MTs)
+    if (partida.mts) {
+      revalidatePath("/equipo/mts");
+      await prisma.participant.update({ where: { id: participant.id }, data: { mtsConseguidas: partida.mts } });
+    }
     const elegidas = new Set(Array.isArray(entrada.claves) ? entrada.claves.map(String) : []);
     const pasos = plan.pasos.filter((p) => elegidas.has(p.clave));
     if (!pasos.length) return { error: "No hay nada marcado que cambiar." };
@@ -471,7 +477,7 @@ export async function aplicarPartidaAction(
     ].filter(Boolean);
     refrescarCaja(true);
     return {
-      aviso: `Partida leída: ${partes.join(", ")}.${avisoDeVidas(vidas)} Si algo no te cuadra, «Deshacer» lo deja como estaba.`,
+      aviso: `Partida leída: ${partes.join(", ")}${partida.mts ? ` y ${partida.mts.length} MTs` : ""}.${avisoDeVidas(vidas)} Si algo no te cuadra, «Deshacer» lo deja como estaba.`,
     };
   } catch (error) {
     return { error: mensajeDeError(error) };

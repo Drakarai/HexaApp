@@ -12,6 +12,7 @@ import {
   type PokemonOficial,
 } from "./comun";
 import type { DondeEnLaPartida } from "../essentials";
+import { mtDelObjetoGen7 } from "@/lib/mts";
 
 /**
  * 6ª y 7ª generación: X/Y, Rubí Omega/Zafiro Alfa, Sol/Luna y Ultrasol/
@@ -119,7 +120,25 @@ export function leerGen67(datos: Uint8Array, familia: Familia): PartidaOficial {
     }
   }
   if (!pokemon.length && enEquipo > 6) throw new PartidaOficialNoValida("No encuentro ningún pokémon en esa partida.");
-  return { tipo: "oficial", familia, jugador: null, pokemon, cajas };
+  return { tipo: "oficial", familia, jugador: null, pokemon, cajas, mts: mtsDeLaMochila(datos, familia) };
+}
+
+/**
+ * El bolsillo de MT de la Mochila (de PKHeX, `PlayerBag7SM`/`PlayerBag7USUM`):
+ * 108 huecos de 4 bytes con el objeto en los 10 bits de abajo. Solo en la 7ª;
+ * en la 6ª, sin leer (se marcan a mano).
+ */
+const BOLSILLO_DE_MT: Partial<Record<Familia, number>> = { sm: 0x998, usum: 0x9c4 };
+
+function mtsDeLaMochila(datos: Uint8Array, familia: Familia): number[] | undefined {
+  const inicio = BOLSILLO_DE_MT[familia];
+  if (inicio === undefined || inicio + 108 * 4 > datos.length) return undefined;
+  const mts = new Set<number>();
+  for (let i = 0; i < 108; i++) {
+    const mt = mtDelObjetoGen7(u32(datos, inicio + i * 4) & 0x3ff);
+    if (mt) mts.add(mt);
+  }
+  return [...mts].sort((a, b) => a - b);
 }
 
 /**

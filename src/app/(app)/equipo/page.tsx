@@ -23,6 +23,8 @@ import { LeerPartida } from "./leer-partida";
 import { formatoDePartida, queFicheroSubir } from "@/lib/partida/formato";
 import { NOMBRE_DE_FAMILIA } from "@/lib/partida/oficial/comun";
 import { Pendientes } from "@/components/pendientes";
+import { mtsDelJuego } from "@/lib/mts";
+import { PestanasDeEquipo } from "./pestanas-de-equipo";
 
 export const metadata = { title: "Equipo y PC" };
 // Leer la partida del Añil apunta de golpe lo que haga falta, con sus sprites
@@ -160,6 +162,9 @@ export default async function EquipoYPcPage({
           ) : undefined
         }
       />
+
+      {/* Las MTs son de cada uno: la pestaña sale a quien juega, si el juego tiene lista */}
+      {yo && !competition.juegoNoOficial && mtsDelJuego(competition.gameId) ? <PestanasDeEquipo activa="equipo" /> : null}
 
       {puedenApuntar.length ? (
         <div className="mb-5">
