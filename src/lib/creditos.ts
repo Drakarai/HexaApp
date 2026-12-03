@@ -82,6 +82,11 @@ export const CREDITOS_DE_SPRITES: GrupoDeCreditos[] = [
     nombres: ["PokéAPI y sus colaboradores"],
   },
   {
+    titulo: "WikiDex",
+    queSeUsa: "Los discos de MT de cada tipo, los de Escarlata y Púrpura (pestaña MTs de Equipo y PC).",
+    nombres: ["WikiDex"],
+  },
+  {
     titulo: "Pokémon Añil",
     queSeUsa: "Los dibujos de sus pokémon, formas, megas y objetos propios.",
     nombres: ["El equipo de Pokémon Añil"],

@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Pestanas } from "@/components/pestanas";
 import { Hoja } from "@/components/hoja";
 import { Icono } from "@/components/icono";
-import { COLOR_DE_TIPO } from "@/lib/colores-de-tipo";
 import type { MovimientoParaVer } from "@/lib/movimientos";
 import { tablaDeMtsDelCodeBin } from "@/lib/mts";
 import { cx } from "@/lib/utils";
@@ -196,7 +195,7 @@ export function TablaDeMts({
       {mt ? (
         <Hoja onCerrar={() => setAbierta(null)} etiqueta={mt.etiqueta} className="p-5">
           <div className="flex items-center gap-3">
-            <Disco color={mt.movimiento?.tipo ? COLOR_DE_TIPO[mt.movimiento.tipo.slug] : null} grande />
+            <Disco tipo={mt.movimiento?.tipo?.slug ?? null} grande />
             <div>
               <p className="rotulo">
                 {mt.etiqueta} · {mt.latiene ? "la tienes" : "te falta"}
@@ -230,7 +229,6 @@ export function TablaDeMts({
 }
 
 function CasillaDeMt({ mt, onAbrir }: { mt: MtParaVer; onAbrir: () => void }) {
-  const color = mt.movimiento?.tipo ? COLOR_DE_TIPO[mt.movimiento.tipo.slug] : null;
   return (
     <button
       type="button"
@@ -240,7 +238,7 @@ function CasillaDeMt({ mt, onAbrir }: { mt: MtParaVer; onAbrir: () => void }) {
         mt.latiene ? "border-white/10 bg-white/[0.04]" : "border-dashed border-white/10 bg-transparent",
       )}
     >
-      <Disco color={color} apagado={!mt.latiene} />
+      <Disco tipo={mt.movimiento?.tipo?.slug ?? null} apagado={!mt.latiene} />
       <span className="min-w-0">
         <span className="block text-[11px] font-semibold tracking-wide text-slate-400">{mt.etiqueta}</span>
         <span className={cx("block truncate text-sm", mt.latiene ? "font-medium text-slate-100" : "text-slate-500")}>
@@ -251,10 +249,14 @@ function CasillaDeMt({ mt, onAbrir }: { mt: MtParaVer; onAbrir: () => void }) {
   );
 }
 
-/** El disco de la MT, del color de su tipo como en el juego; sin tipo conocido, con una interrogación */
-function Disco({ color, apagado = false, grande = false }: { color: string | null; apagado?: boolean; grande?: boolean }) {
-  const tam = grande ? "size-10" : "size-8";
-  if (!color) {
+/**
+ * El disco de la MT, el de su tipo en Escarlata y Púrpura (`public/mts/`, de
+ * WikiDex). Sin tipo conocido —en un random, las que no tienes—, una
+ * interrogación.
+ */
+function Disco({ tipo, apagado = false, grande = false }: { tipo: string | null; apagado?: boolean; grande?: boolean }) {
+  const tam = grande ? "size-11" : "size-9";
+  if (!tipo) {
     return (
       <span aria-hidden className={cx(tam, "grid shrink-0 place-items-center rounded-full bg-white/[0.06] font-bold text-slate-500 ring-1 ring-inset ring-white/10")}>
         ?
@@ -262,12 +264,14 @@ function Disco({ color, apagado = false, grande = false }: { color: string | nul
     );
   }
   return (
-    <span
-      aria-hidden
-      className={cx(tam, "relative grid shrink-0 place-items-center rounded-full shadow-inner", apagado && "opacity-40 saturate-50")}
-      style={{ background: `radial-gradient(circle at 35% 30%, rgba(255,255,255,.5), transparent 35%), ${color}` }}
-    >
-      <span className="size-2 rounded-full bg-black/70" />
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element -- 18 iconos fijos de 96 px: no hace falta optimizarlos
+    <img
+      src={`/mts/${tipo}.webp`}
+      alt=""
+      width={96}
+      height={96}
+      loading="lazy"
+      className={cx(tam, "shrink-0 object-contain", apagado && "opacity-40 grayscale-[40%]")}
+    />
   );
 }
