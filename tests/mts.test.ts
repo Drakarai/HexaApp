@@ -14,6 +14,8 @@ import {
 } from "@/lib/mts";
 import { leerPartidaOficial } from "@/lib/partida/oficial";
 import { partidaUSUMConMod, pk } from "./partidas-falsas";
+import tablas from "@/lib/partida/oficial-tablas.json";
+import { movimientoPorSlug } from "@/lib/movimientos";
 
 /** Un code.bin de mentira con la tabla donde la tiene USUM: objetos y, 0x1FA bytes después, movimientos */
 function codeBin(movimientos: number[], copias = 1) {
@@ -55,6 +57,19 @@ describe("MTs", () => {
     const puesta = mtsDeLaRom(delJuego, delJuego.map((m) => (m.numero === 49 ? "recover" : m.slug)));
     assert.equal(puesta[48].slug, "recover");
     assert.equal(puesta[0].slug, delJuego[0].slug);
+  });
+
+  test("se conocen los movimientos más nuevos, también los de 1 PP que sí se aprenden", () => {
+    const porNumero = (tablas as { movimientos: Record<string, string> }).movimientos;
+    // Luz Devastadora (Leyendas Z-A), la MT29 de la ROM de Hugo, y Plegaria Vital
+    assert.equal(porNumero["920"], "nihil-light");
+    assert.equal(movimientoPorSlug("nihil-light")?.n, "Luz Devastadora");
+    assert.equal(porNumero["863"], "revival-blessing");
+    assert.equal(movimientoPorSlug("revival-blessing")?.n, "Plegaria Vital");
+    // Esquema sí; los Z y Forcejeo, no
+    assert.ok(movimientoPorSlug("sketch"));
+    assert.equal(movimientoPorSlug("catastropika"), undefined);
+    assert.equal(movimientoPorSlug("struggle"), undefined);
   });
 
   test("el bolsillo de MT de la partida de la 7ª", () => {

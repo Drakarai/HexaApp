@@ -125,7 +125,9 @@ async function main() {
     if (!nombre || Number(m.id) >= 10000) continue;
     // Fuera los Movimientos Z y Dinamax: no se llevan, salen solos en combate
     if (m.identifier.includes("--") || /^(g-)?max-/.test(m.identifier)) continue;
-    if (m.pp === "1" && m.identifier !== "sketch") continue;
+    // Los Z exclusivos tienen 1 PP y son de la 7ª; Esquema (2ª) y Plegaria Vital (9ª) también tienen 1 PP y se llevan.
+    // Forcejeo no: sale solo cuando no quedan PP, nadie lo aprende
+    if ((m.pp === "1" && m.generation_id === "7") || m.identifier === "struggle") continue;
     const movimiento: Movimiento = {
       s: m.identifier,
       n: nombre,
@@ -133,7 +135,7 @@ async function main() {
       c: Number(m.damage_class_id) - 1,
       g: Number(m.generation_id),
     };
-    if (m.power) movimiento.p = Number(m.power);
+    if (Number(m.power) > 0) movimiento.p = Number(m.power);
     const antes = tiposDeAntes.get(m.id);
     if (antes) movimiento.a = antes;
     movimientos.push(movimiento);
