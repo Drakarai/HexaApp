@@ -123,7 +123,7 @@ export function TablaDeMts({
             {random
               ? tablaDeLaRom
                 ? "Las MTs de tu ROM, que están randomizadas: las que no tienes salen como «?»."
-                : "Es un locke random: falta la tabla de MTs de tu ROM para saber qué movimiento es cada una."
+                : "Es un locke random: falta la tabla de MTs de tu ROM para saber qué movimiento es cada una. La organización la carga en Competiciones → Jugadores, o cárgala tú con el code.bin."
               : leePartida
                 ? "Se ponen al día leyendo tu partida; también puedes marcarlas a mano."
                 : "Márcalas a mano al conseguirlas: tocando una."}

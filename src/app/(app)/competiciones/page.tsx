@@ -42,6 +42,9 @@ import {
   CopiarDeOtraEdicionForm,
 } from "./competition-forms";
 import { AccionesDeJugador } from "./acciones-de-jugador";
+import { TablaDeMtsDeJugador } from "./tabla-de-mts-de-jugador";
+import { esLockeRandom } from "@/lib/mts";
+import { formatoDePartida } from "@/lib/partida/formato";
 import { EnlacePublico } from "./enlace-publico";
 import { RepartoDeJuegos } from "./reparto-de-juegos";
 import { Icono } from "@/components/icono";
@@ -303,6 +306,13 @@ export default async function CompetitionsPage({
     </CartuchoPequeno>
   );
 
+  // En un locke random de la 7ª, la tabla de MTs de la ROM de cada uno (pestaña MTs de Equipo y PC)
+  const formatoDelLocke = active ? formatoDePartida(active) : null;
+  const cargaMtsDeRom =
+    Boolean(active && esLockeRandom(active.modality)) &&
+    formatoDelLocke?.tipo === "oficial" &&
+    (formatoDelLocke.familia === "sm" || formatoDelLocke.familia === "usum");
+
   const takenUserIds = new Set(participants.map((p) => p.userId));
   const availableUsers = users.filter((u) => !takenUserIds.has(u.id));
   // Para dar acceso de mirar sobran los que ya juegan y los que ya miran
@@ -439,6 +449,14 @@ export default async function CompetitionsPage({
                         </p>
                       </div>
                     </div>
+
+                    {canManageActive && cargaMtsDeRom ? (
+                      <TablaDeMtsDeJugador
+                        participantId={participant.id}
+                        nombre={participant.displayName}
+                        cargada={participant.mtsDeLaRom.length > 0}
+                      />
+                    ) : null}
 
                     {canManageActive ? (
                       <AccionesDeJugador nombre={participant.displayName}>
