@@ -46,6 +46,8 @@ describe("MTs", () => {
     // La de la ROM del Hexalocke 3 de Draka: la MT49 es Recuperación (105)
     const movimientos = Array.from({ length: 100 }, (_, i) => (i === 48 ? 105 : 83 + i));
     assert.deepEqual(tablaDeMtsDelCodeBin(codeBin(movimientos)), movimientos);
+    // El archivo pequeño que se reparte en vez del code.bin: solo la tabla (706 bytes)
+    assert.deepEqual(tablaDeMtsDelCodeBin(codeBin(movimientos).slice(0x1000, 0x1000 + 0x1fa + 200)), movimientos);
     // Dos tablas, o ninguna: no es el archivo que se busca
     assert.equal(tablaDeMtsDelCodeBin(codeBin(movimientos, 2)), null);
     assert.equal(tablaDeMtsDelCodeBin(new Uint8Array(0x10000)), null);
