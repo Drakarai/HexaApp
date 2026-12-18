@@ -73,23 +73,30 @@ describe("el nivel para combatir (exportar a Showdown)", () => {
     }));
 
   test("sin nada pasado, el primero", () => {
-    assert.equal(capParaCombatir(caps(0), [], "a"), 12);
+    assert.deepEqual(capParaCombatir(caps(0), [], "a"), { cap: 12, jornada: false });
   });
-  test("pasado el del 12 y con jornada por jugar, sigue al 12", () => {
-    assert.equal(capParaCombatir(caps(1), [jornada("J1", [combate("a", "b")])], "a"), 12);
+  test("pasado el del 12 y con jornada por jugar, al 12 y debiéndola", () => {
+    assert.deepEqual(capParaCombatir(caps(1), [jornada("J1", [combate("a", "b")])], "a"), { cap: 12, jornada: true });
   });
   test("también si la jornada aún no está creada", () => {
-    assert.equal(capParaCombatir(caps(1), [], "a"), 12);
+    assert.deepEqual(capParaCombatir(caps(1), [], "a"), { cap: 12, jornada: true });
   });
-  test("jugado su combate, ya el siguiente, aunque a otros les quede el suyo", () => {
+  test("jugado su combate, sigue al 12 (el último que ha pasado) pero ya no la debe", () => {
     const j = jornada("J1", [{ ...combate("a", "b"), winnerId: "a" }, combate("c", "d")]);
-    assert.equal(capParaCombatir(caps(1), [j], "a"), 16);
-    assert.equal(capParaCombatir(caps(1), [j], "c"), 12);
+    assert.deepEqual(capParaCombatir(caps(1), [j], "a"), { cap: 12, jornada: false });
+    assert.deepEqual(capParaCombatir(caps(1), [j], "c"), { cap: 12, jornada: true });
+  });
+  test("pasado uno sin jornada detrás, a ese nivel y no al siguiente", () => {
+    const j = jornada("J1", [{ ...combate("a", "b"), winnerId: "a" }]);
+    assert.deepEqual(capParaCombatir(caps(2), [j], "a"), { cap: 16, jornada: false });
+  });
+  test("si debe una jornada de antes y ha seguido avanzando, manda la que debe", () => {
+    assert.deepEqual(capParaCombatir(caps(2), [jornada("J1", [combate("a", "b")])], "a"), { cap: 12, jornada: true });
   });
   test("pasados todos, el último", () => {
     const j1 = jornada("J1", [{ ...combate("a", "b"), winnerId: "a" }]);
     const j2 = jornada("J2", [{ ...combate("a", "b"), winnerId: "b" }]);
-    assert.equal(capParaCombatir(caps(3), [j1, j2], "a"), 20);
+    assert.deepEqual(capParaCombatir(caps(3), [j1, j2], "a"), { cap: 20, jornada: false });
   });
   test("sin level caps, ninguno", () => {
     assert.equal(capParaCombatir([], [], "a"), null);

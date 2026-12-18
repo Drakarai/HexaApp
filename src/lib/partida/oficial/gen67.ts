@@ -1,4 +1,5 @@
 import {
+  nivelPorExperiencia,
   PartidaOficialNoValida,
   descifrar16,
   desordenar,
@@ -76,6 +77,7 @@ export function leerPk67(
     movimientos: vacios([u16(pk, 0x5a), u16(pk, 0x5c), u16(pk, 0x5e), u16(pk, 0x60)]),
     lugar: u16(pk, 0xda) || null,
     fecha: fecha(pk[0xd4], pk[0xd5], pk[0xd6]),
+    nivel: nivelPorExperiencia(especie, u32(pk, 0x10)),
     donde,
   };
 }

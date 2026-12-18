@@ -112,6 +112,7 @@ export function traducirOficial(p: PokemonOficial, familia: Familia): PokemonTra
     parteDelSitio,
     // Solo el día: a mediodía, para que ningún huso horario lo cambie de fecha
     recibido: p.fecha ? `${p.fecha}T12:00:00.000Z` : null,
+    nivel: p.nivel,
     avisos,
   };
 }
@@ -156,6 +157,7 @@ export function partidaOficialDelNavegador(entrada: unknown): PartidaOficial | n
         .slice(0, 4),
       lugar: entero(p.lugar, 70000),
       fecha: typeof p.fecha === "string" && /^\d{4}-\d{2}-\d{2}$/.test(p.fecha) ? p.fecha : null,
+      nivel: entero(p.nivel, 100) || null,
       donde,
     });
   }

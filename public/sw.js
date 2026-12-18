@@ -248,3 +248,49 @@ async function deLaRedPrimero(request, url) {
     });
   }
 }
+
+// ---------------------------------------------------------------------------
+// Avisos al móvil (notificaciones push), de momento solo de la GTS
+// ---------------------------------------------------------------------------
+
+/**
+ * Llega un aviso del servidor (ver src/lib/avisos-push.ts) y se enseña.
+ *
+ * Con vibración y **sin pedir sonido**: el usuario los quiere así. La web no
+ * puede elegir «vibrar pero no sonar» (con `silent` el móvil ni vibra), así
+ * que se manda el patrón de vibración y el sonido lo decide el móvil: en
+ * Android se quita una vez en los ajustes de notificaciones de la app.
+ */
+self.addEventListener("push", (event) => {
+  let aviso = {};
+  try {
+    aviso = event.data ? event.data.json() : {};
+  } catch {
+    aviso = {};
+  }
+  event.waitUntil(
+    self.registration.showNotification(aviso.titulo || "HexaApp", {
+      body: aviso.cuerpo || "",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/insignia.png",
+      tag: aviso.etiqueta || undefined,
+      // Con la misma etiqueta se pisan, pero que el segundo también vibre
+      renotify: Boolean(aviso.etiqueta),
+      vibrate: [120, 70, 120],
+      data: { url: aviso.url || "/" },
+    }),
+  );
+});
+
+/** Al tocarlo: a su pantalla, en la ventana de la app que ya haya abierta si la hay */
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || "/", self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((ventanas) => {
+      const abierta = ventanas.find((v) => new URL(v.url).origin === self.location.origin);
+      if (abierta) return abierta.navigate(url).then((v) => (v || abierta).focus());
+      return self.clients.openWindow(url);
+    }),
+  );
+});

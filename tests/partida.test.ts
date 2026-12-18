@@ -221,7 +221,10 @@ describe("El plan", () => {
       habilidad: "blaze",
       objeto: "leftovers",
       movimientos: ["ember", "scratch", "dragon-breath"],
+      // El de la partida, para la exportación a Showdown
+      nivel: 5,
     });
+    assert.deepEqual(chispas.cambios.find((c) => c.campo === "Nivel"), { campo: "Nivel", antes: "—", despues: "5" });
   });
 
   test("la fecha de captura de la partida pone al día la apuntada, si es otro día", () => {
@@ -282,7 +285,7 @@ describe("El plan", () => {
     });
     const rey: PokemonTraducido = t("Royaleon");
     despues.push(
-      captura({ id: "rey", species: rey.especie, pokemonId: rey.pokemonId, nickname: rey.mote, shiny: true, habilidad: rey.habilidad, movimientos: rey.movimientos, naturaleza: rey.naturaleza }),
+      captura({ id: "rey", species: rey.especie, pokemonId: rey.pokemonId, nickname: rey.mote, shiny: true, habilidad: rey.habilidad, movimientos: rey.movimientos, naturaleza: rey.naturaleza, nivel: rey.nivel }),
     );
     const otra = planear({ partida: traducidos, capturas: despues, bajasSueltas: [{ id: "b-abra", species: "Abra", nickname: null }], zonas: [], cajaDeCaidos: 2 });
     assert.deepEqual(otra.pasos, []);
@@ -359,6 +362,15 @@ describe("Partidas de los juegos oficiales", () => {
     assert.equal(p.cajas.length, 3);
     assert.equal(t[1].especie, "Blissey");
     assert.deepEqual(t[1].movimientos, ["pound", "helping-hand", "snore", "swagger"]);
+  });
+
+  test("el nivel: escrito en la 1ª y la 2ª, y de la experiencia desde la 3ª", () => {
+    const niveles = (sav: Uint8Array) => oficial(sav).t.map((x) => x.nivel);
+    assert.deepEqual(niveles(partidaG1(pk("raichu.pk1"))), [61, 61]);
+    assert.deepEqual(niveles(partidaG2(pk("hitmonchan.pk2"), pk("dodrio.pk2"))), [20, 10]);
+    assert.deepEqual(niveles(partidaG3(pk("psyduck.pk3"), pk("jynx.pk3"))), [5, 25]);
+    assert.deepEqual(niveles(partidaG4(pk("roserade.pk4"), pk("geodude.pk4"))), [1, 8]);
+    assert.deepEqual(niveles(partidaG5(pk("roserade.pk5"), pk("blissey.pk5"))), [1, 2]);
   });
 
   test("6ª: X, con el lugar de Hoenn de un pokémon traído", () => {

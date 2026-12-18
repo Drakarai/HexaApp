@@ -196,22 +196,24 @@ export async function getJornadasParaCheckpoints(competitionId: string) {
 
 /**
  * **El nivel al que combate ahora un jugador**, que es con el que sale su
- * equipo exportado a Showdown: el primer level cap que no ha superado (o el
- * último, si ya los tiene todos)… **salvo que le deba una jornada**. Si ha
- * pasado un level cap con checkpoint y no ha jugado su parte de esa jornada,
- * lo siguiente que juega es la jornada, y se juega al nivel de ese level cap:
- * pasado el gimnasio del 12, con jornada antes del del 16, el equipo sale al
- * 12. Antes salía al 16, el del gimnasio que aún no tocaba (lo avisó el
- * usuario).
+ * equipo exportado a Showdown: **el del último level cap que ha superado**
+ * (pasado el del 12 y camino del del 16, sale al 12; pasado un Kahuna al 30,
+ * al 30). Sin ninguno superado todavía, el primero, que es su tope de ahora.
+ * Antes, sin jornada por medio, salía al siguiente; el usuario pidió que sea
+ * siempre el que ya se ha pasado, haya jornada o no.
  *
- * Que la jornada no esté creada todavía no cambia nada: se debe igual. Sí lo
- * cambia haber jugado ya su combate, aunque a otros les quede el suyo.
+ * `jornada` dice si **debe una jornada** a ese nivel: ha pasado un level cap
+ * con checkpoint y no ha jugado su parte. Entonces manda ese level cap —el
+ * primero que deba, aunque haya seguido avanzando— y la exportación se niega
+ * si alguno del equipo está por encima (ver `exportar-showdown.tsx`). Que la
+ * jornada no esté creada todavía no cambia nada: se debe igual. Sí lo cambia
+ * haber jugado ya su combate, aunque a otros les quede el suyo.
  */
 export function capParaCombatir(
   hitos: (HitoParaCheckpoint & { cap: number; superado: boolean })[],
   jornadas: JornadaParaCheckpoint[],
   participantId: string,
-): number | null {
+): { cap: number; jornada: boolean } | null {
   if (!hitos.length) return null;
   const debida = checkpointsDelLocke(hitos, jornadas).find((checkpoint) => {
     if (!hitos[checkpoint.indiceDelHito].superado || checkpoint.jugada) return false;
@@ -219,6 +221,6 @@ export function capParaCombatir(
     const suParte = miParteDeLaJornada(checkpoint.jornada, participantId).tipo;
     return suParte !== "hecho" && suParte !== "fuera";
   });
-  if (debida) return hitos[debida.indiceDelHito].cap;
-  return (hitos.find((hito) => !hito.superado) ?? hitos.at(-1))!.cap;
+  if (debida) return { cap: hitos[debida.indiceDelHito].cap, jornada: true };
+  return { cap: (hitos.findLast((hito) => hito.superado) ?? hitos[0]).cap, jornada: false };
 }

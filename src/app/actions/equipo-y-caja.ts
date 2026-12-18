@@ -321,7 +321,7 @@ export async function intercambiarAction(entrada: {
       fotos([captura.id]),
       prisma.capture.findUniqueOrThrow({
         where: { id: captura.id },
-        select: { nickname: true, naturaleza: true, objeto: true, movimientos: true, habilidad: true, habilidadMega: true },
+        select: { nickname: true, naturaleza: true, objeto: true, movimientos: true, habilidad: true, habilidadMega: true, nivel: true },
       }),
       // Una especie inventada (un fangame) no tiene sprite que bajar
       pokemonId ? descargarSprites(pokemonId, shiny) : null,
@@ -343,6 +343,8 @@ export async function intercambiarAction(entrada: {
         movimientos: [],
         habilidad: null,
         habilidadMega: null,
+        // El nivel era del que se va; el del que llega se sabrá al leer la partida
+        nivel: null,
         // Sin sprite (sin línea con GitHub, o inventado): ninguno, mejor que el del que se fue
         image: sprites?.boxImage ?? null,
       },
@@ -834,6 +836,7 @@ export async function deshacerEnCajaAction(entrada: {
               ...(f.movimientos !== undefined ? { movimientos: f.movimientos ?? [] } : {}),
               ...(f.habilidad !== undefined ? { habilidad: f.habilidad } : {}),
               ...(f.habilidadMega !== undefined ? { habilidadMega: f.habilidadMega } : {}),
+              ...(f.nivel !== undefined ? { nivel: f.nivel } : {}),
               // Solo en la foto de leer la partida (ver `Foto`)
               ...(f.createdAt !== undefined ? { createdAt: new Date(f.createdAt) } : {}),
               deathId: f.deathId && bajasVivas.has(f.deathId) ? f.deathId : null,

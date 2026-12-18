@@ -206,6 +206,7 @@ export async function hacerProdigiosoAction(formData: FormData): Promise<Resulta
           naturaleza: llega.naturaleza,
           habilidad: llega.habilidad,
           habilidadMega: null,
+          nivel: generado.nivel,
           objeto: null,
           movimientos: llega.movimientos,
           image: sprites?.boxImage ?? null,

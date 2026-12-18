@@ -113,8 +113,8 @@ export default async function EquipoYPcPage({
   const numeros = Object.fromEntries(datos.vinculos.map((v, i) => [v.clave, i + 1]));
   /**
    * El nivel al que combate ahora cada uno, que es con el que sale su equipo
-   * exportado a Showdown: su level cap, o el de antes si debe una jornada
-   * (ver `capParaCombatir`). Sin level caps, ninguno.
+   * exportado a Showdown: el del último level cap que ha superado, y si debe
+   * una jornada a ese nivel (ver `capParaCombatir`). Sin level caps, ninguno.
    */
   const niveles = Object.fromEntries(
     datos.tableros.map((t) => [

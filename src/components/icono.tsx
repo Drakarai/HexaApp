@@ -5,6 +5,7 @@ import {
   MessageSquareText,
   RefreshCw,
   Backpack,
+  Bell,
   Bomb,
   BookOpen,
   BookOpenText,
@@ -199,6 +200,7 @@ const LINEA: Record<string, Linea> = {
   "🚫": { icono: EyeOff },
   // Gestión
   "🔍": { icono: Search },
+  "🔔": { icono: Bell },
   "🩺": { icono: Stethoscope },
   "🎪": { icono: Tent },
   "🔑": { icono: KeyRound },

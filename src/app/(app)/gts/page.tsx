@@ -13,7 +13,9 @@ import { NoCompetition } from "@/components/no-competition";
 import { EmptyState } from "@/components/ui";
 import { sePuedeTenerGts } from "@/lib/gts";
 import { getGts, partidaDeLaGts } from "@/lib/gts-servidor";
+import { clavePublicaDeAvisos } from "@/lib/avisos-push";
 import { PanelDeLaGts } from "./gts-client";
+import { AvisosDeLaGts } from "./avisos";
 
 export const metadata = { title: "GTS" };
 
@@ -70,6 +72,8 @@ export default async function GtsPage() {
           No hay ningún checkpoint de jornada: la GTS no se abre hasta que se marque «Jornada después» en algún level cap.
         </p>
       ) : null}
+      {/* Solo para quien juega y si el servidor tiene las claves de los avisos */}
+      {juego && clavePublicaDeAvisos() ? <AvisosDeLaGts clave={clavePublicaDeAvisos()!} /> : null}
       <PanelDeLaGts
         yo={juego}
         puedeGestionar={puedeGestionar}

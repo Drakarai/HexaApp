@@ -14,6 +14,7 @@ import {
 import { cx } from "@/lib/utils";
 import { sonarBip } from "@/lib/gritos";
 import { ExportarEquipo } from "./exportar-showdown";
+import type { NivelDeCombate } from "./exportar-showdown";
 import { HUECOS_POR_CAJA, colocar, companerasDe, mover, type Lugar } from "@/lib/equipo-y-caja";
 import type { PokemonDelTablero, TableroDeJugador } from "@/lib/soul-link";
 import {
@@ -54,7 +55,7 @@ export function EquiposYCajas({
   /** El número de cada vínculo, por su clave */
   numeros: Record<string, number>;
   /** El level cap que le toca a cada jugador, para exportar a Showdown a ese nivel */
-  niveles?: Record<string, number | null>;
+  niveles?: Record<string, NivelDeCombate | null>;
   esSoulLink: boolean;
   /** Las zonas del mapa, para decir dónde cayó uno al darlo por muerto */
   zonas?: ZonaParaElegir[];
@@ -154,7 +155,7 @@ function Tablero({
 }: {
   tablero: TableroDeJugador;
   numeros: Record<string, number>;
-  nivel: number | null;
+  nivel: NivelDeCombate | null;
   resaltados: Set<string>;
   onAbrir: (id: string) => void;
   onAviso: (aviso: Aviso) => void;

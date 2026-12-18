@@ -144,6 +144,7 @@ async function prepararPlan(entrada: Entrada) {
         objeto: true,
         movimientos: true,
         habilidad: true,
+        nivel: true,
         deathId: true,
         createdAt: true,
       },
@@ -162,6 +163,7 @@ async function prepararPlan(entrada: Entrada) {
       ...c,
       movimientos: leerMovimientos(c.movimientos),
       muerta: Boolean(c.deathId),
+      nivel: c.nivel,
       creado: c.createdAt.toISOString(),
     })),
     bajasSueltas,
@@ -311,7 +313,7 @@ export async function aplicarPartidaAction(
       ? await prisma.capture.findMany({
           where: { id: { in: actualizar.map((p) => p.captureId) }, participantId: participant.id },
           // La fecha también: si se pone al día la de captura, Deshacer la devuelve
-          select: { ...CAMPOS, nickname: true, naturaleza: true, objeto: true, movimientos: true, habilidad: true, habilidadMega: true, createdAt: true },
+          select: { ...CAMPOS, nickname: true, naturaleza: true, objeto: true, movimientos: true, habilidad: true, habilidadMega: true, nivel: true, createdAt: true },
         })
       : [];
     const porId = new Map(fichas.map((f) => [f.id, f]));
@@ -400,6 +402,7 @@ export async function aplicarPartidaAction(
               habilidad: p.habilidad,
               objeto: p.objeto,
               movimientos: p.movimientos,
+              nivel: p.nivel,
               zoneId: paso.zoneId,
               notes: paso.nota?.slice(0, 120) ?? null,
               image: dibujo({ pokemonId: p.pokemonId, shiny: p.shiny, tipo: "box" }),

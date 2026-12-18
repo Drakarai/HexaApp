@@ -15,6 +15,8 @@ import { Diccionario, Objeto, Simbolo, Volcado, leerMarshal, type Valor } from "
  * `Pokemon#shiny?`, `#nature` y `#ability_id` de Essentials v21.1).
  */
 
+const nivelValido = (n: number | null) => (n !== null && n >= 1 && n <= 100 ? n : null);
+
 export type DondeEnLaPartida = { lugar: "equipo"; hueco: number } | { lugar: "caja"; caja: number; hueco: number };
 
 export type PokemonDeLaPartida = {
@@ -44,6 +46,8 @@ export type PokemonDeLaPartida = {
   textoDeObtencion: string | null;
   /** Cuándo se consiguió, en segundos desde 1970 */
   recibido: number | null;
+  /** El nivel que tiene en la partida, si el juego lo lleva calculado */
+  nivel: number | null;
   donde: DondeEnLaPartida;
 };
 
@@ -133,6 +137,7 @@ function leerPokemon(
     mapa: num(p.get("@obtain_map")),
     textoDeObtencion: texto(p.get("@obtain_text"))?.trim() || null,
     recibido: num(p.get("@timeReceived")),
+    nivel: nivelValido(num(p.get("@level"))),
     donde,
   };
 }

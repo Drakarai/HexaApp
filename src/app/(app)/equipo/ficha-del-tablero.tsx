@@ -19,6 +19,7 @@ import { SusNumeros } from "./sus-numeros";
 import { Debilidades } from "./debilidades";
 import { Intercambio } from "./intercambio";
 import { CopiarParaShowdown } from "./exportar-showdown";
+import type { NivelDeCombate } from "./exportar-showdown";
 import { HUECOS_POR_CAJA, colocar, companerasDe, sePuedenVincular } from "@/lib/equipo-y-caja";
 import type { PokemonDelTablero, TableroDeJugador } from "@/lib/soul-link";
 import type { OpcionDeEvolucion } from "@/lib/evoluciones";
@@ -70,7 +71,7 @@ export function Ficha({
   tableros: TableroDeJugador[];
   todos: PokemonDelTablero[];
   numero: number | undefined;
-  nivel: number | null;
+  nivel: NivelDeCombate | null;
   esSoulLink: boolean;
   zonas: ZonaParaElegir[];
   onCerrar: () => void;
@@ -341,6 +342,8 @@ export function Ficha({
           valor={FECHA_DE_CAPTURA.format(new Date(pokemon.creado))}
         />
         {pokemon.apunte ? <Fila etiqueta="Apunte" valor={pokemon.apunte} /> : null}
+        {/* El de la última lectura de la partida: sin leerla no se sabe, y no se inventa */}
+        {pokemon.nivel && !pokemon.muerta ? <Fila etiqueta="Nivel" valor={`${pokemon.nivel} en la partida`} /> : null}
         <Fila
           etiqueta="Ahora"
           valor={pokemon.muerta ? "En el cementerio" : enEquipo ? "En el equipo" : "En la caja"}

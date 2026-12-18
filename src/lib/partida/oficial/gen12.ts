@@ -48,6 +48,9 @@ function disposicion(datos: Uint8Array): Disposicion | null {
 
 export const esPartidaG12 = (datos: Uint8Array) => Boolean(disposicion(datos));
 
+/** El nivel va escrito en un byte; fuera de 1 a 100 es basura */
+const nivelEscrito = (n: number) => (n >= 1 && n <= 100 ? n : null);
+
 /** El shiny de Oro y Plata: sale de sus DV (defensa, velocidad y especial a 10, y un ataque concreto) */
 function shinyGB(dv: number) {
   const ataque = dv >> 12;
@@ -94,6 +97,7 @@ function leerLista(
       movimientos: vacios(movimientos.map((m) => datos[pk + m])),
       lugar: cristal ? datos[pk + 0x1e] & 0x7f || null : null,
       fecha: null,
+      nivel: nivelEscrito(datos[pk + (generacion === 1 ? (tamano === 44 ? 0x21 : 0x03) : 0x1f)]),
       donde: lugarDe(i),
     });
   }

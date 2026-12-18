@@ -10,6 +10,7 @@
  */
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { abrirNavegador, BASE, entrar, ir, MOVIL, sinProblemas } from "./comun.mjs";
 
 let navegador;
@@ -95,6 +96,31 @@ describe("lo de todos los días", () => {
     assert.match(await texto.inputValue(), /^Cacahuete \(Sentret\)/);
     await pagina.keyboard.press("Escape");
     sinProblemas(problemas, "exportar a Showdown");
+  });
+
+  test("uno por encima del level cap: se avisa, y debiendo una jornada no se exporta", async () => {
+    const { pagina, problemas } = sesion;
+    // El nivel sale de leer la partida; aquí se pone a mano en la base de pruebas
+    const sql = (consulta) => {
+      const r = spawnSync("psql", [process.env.PRUEBAS_DB, "-v", "ON_ERROR_STOP=1", "-tAc", consulta], { encoding: "utf8" });
+      if (r.status !== 0) throw new Error(r.stderr);
+    };
+    sql(`update "Capture" set nivel = 99 where nickname = 'Cacahuete'`);
+    try {
+      await ir(pagina, "/equipo");
+      await pagina.getByRole("button", { name: /Exportar a Showdown/ }).click();
+      // Según deba o no una jornada: la negativa (sin texto que copiar) o el aviso (con él)
+      const cartel = pagina.locator("[data-exportar-negado], [data-exportar-aviso]");
+      await cartel.waitFor();
+      assert.match(await cartel.innerText(), /Cacahuete \(nv\. 99\)/);
+      const negado = (await pagina.locator("[data-exportar-negado]").count()) > 0;
+      assert.equal(await pagina.locator('textarea[aria-label^="El equipo"]').count(), negado ? 0 : 1);
+      await pagina.keyboard.press("Escape");
+    } finally {
+      sql(`update "Capture" set nivel = null where nickname = 'Cacahuete'`);
+    }
+    await ir(pagina, "/equipo");
+    sinProblemas(problemas, "exportar con uno por encima del cap");
   });
 
   test("hacerlo as desde su ficha, con su porqué", async () => {

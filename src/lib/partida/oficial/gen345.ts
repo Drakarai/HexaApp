@@ -1,5 +1,6 @@
 import letras from "./letras.json";
 import {
+  nivelPorExperiencia,
   PartidaOficialNoValida,
   descifrar16,
   desordenar,
@@ -111,6 +112,7 @@ function leerPk3(pk: Uint8Array, donde: DondeEnLaPartida): PokemonOficial | null
     movimientos: vacios([u16(datos, 0x2c), u16(datos, 0x2e), u16(datos, 0x30), u16(datos, 0x32)]),
     lugar: datos[0x45] || null,
     fecha: null,
+    nivel: nivelPorExperiencia(especie, u32(datos, 0x24)),
     donde,
   };
 }
@@ -185,6 +187,7 @@ function leerPk45(datos: Uint8Array, desde: number, generacion: 4 | 5, donde: Do
     movimientos: vacios([u16(pk, 0x28), u16(pk, 0x2a), u16(pk, 0x2c), u16(pk, 0x2e)]),
     lugar: lugar || null,
     fecha: fecha(pk[0x7b], pk[0x7c], pk[0x7d]),
+    nivel: nivelPorExperiencia(especie, u32(pk, 0x10)),
     donde,
   };
 }

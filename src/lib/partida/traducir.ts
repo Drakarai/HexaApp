@@ -56,6 +56,8 @@ export type PokemonTraducido = {
   parteDelSitio?: string | null;
   /** Cuándo se consiguió (ISO), o null */
   recibido: string | null;
+  /** El nivel que tiene en la partida, o null si no se sabe */
+  nivel: number | null;
   /** Lo que no se ha podido traducir, para avisar en vez de perderlo sin decir nada */
   avisos: string[];
 };
@@ -156,6 +158,7 @@ export function traducir(p: PokemonDeLaPartida, random: PartidaLeida["habilidade
     movimientos: movimientos.slice(0, MOVIMIENTOS_POR_POKEMON),
     sitio: sitioDe(p),
     recibido: p.recibido ? new Date(p.recibido * 1000).toISOString() : null,
+    nivel: p.nivel,
     avisos,
   };
 }
@@ -204,6 +207,7 @@ export function partidaDelNavegador(entrada: unknown): PartidaLeida | null {
       textoDeObtencion: corto(p.textoDeObtencion, 80),
       // En segundos; fuera de lo razonable (antes de 1970 o después de 2100) no se fía
       recibido: ((v) => (v !== null && v > 0 && v < 4_102_444_800 ? v : null))(entero(p.recibido)),
+      nivel: ((v) => (v !== null && v >= 1 && v <= 100 ? v : null))(entero(p.nivel)),
       donde,
     });
   }

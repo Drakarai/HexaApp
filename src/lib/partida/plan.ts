@@ -38,6 +38,8 @@ export type CapturaParaPlan = {
   movimientos: string[];
   habilidad: string | null;
   muerta: boolean;
+  /** El nivel de la última lectura, si la hubo */
+  nivel?: number | null;
   /** Cuándo se apuntó (ISO) */
   creado: string;
 };
@@ -57,6 +59,7 @@ export type DatosNuevos = {
   habilidad?: string | null;
   objeto?: string | null;
   movimientos?: string[];
+  nivel?: number;
   /** El día de captura de la partida (ISO), si no es el que tiene apuntado */
   createdAt?: string;
 };
@@ -313,6 +316,11 @@ function ponerAlDia(c: CapturaParaPlan, p: PokemonTraducido) {
   if (p.movimientos.length && p.movimientos.join() !== c.movimientos.join()) {
     datos.movimientos = p.movimientos;
     cambios.push({ campo: "Movimientos", antes: nombresDeMovimientos(c.movimientos), despues: nombresDeMovimientos(p.movimientos) });
+  }
+  // El nivel solo se lleva para la exportación a Showdown; uno que no se sabe no borra el apuntado
+  if (p.nivel && p.nivel !== (c.nivel ?? null)) {
+    datos.nivel = p.nivel;
+    cambios.push({ campo: "Nivel", antes: c.nivel ? String(c.nivel) : "—", despues: String(p.nivel) });
   }
   /**
    * El día de captura, si la partida lo guarda (4ª en adelante y Añil) y no es

@@ -62,6 +62,8 @@ export type PokemonDelTablero = {
   evoluciones: OpcionDeEvolucion[];
   /** La ficha completa, ya con nombres y tipos para enseñarla */
   combate: FichaDeCombate;
+  /** El nivel de la última lectura de la partida; null si no se ha leído */
+  nivel: number | null;
 };
 
 export type Debilidad = { slug: string; nombre: string; x: number };
@@ -190,6 +192,7 @@ export async function getEquiposDelLocke(
         movimientos: true,
         habilidad: true,
         habilidadMega: true,
+        nivel: true,
         createdAt: true,
         zone: { select: { name: true } },
         muerte: { select: { cause: true } },
@@ -250,6 +253,7 @@ export async function getEquiposDelLocke(
       causa: c.muerte?.cause ?? null,
       evoluciones: c.deathId ? [] : evolucionesDe(quien?.pokemonId, c.species, enAnil),
       combate: fichaDeCombate(c, generacion, quien?.pokemonId ?? null, mega !== null),
+      nivel: c.nivel,
     };
   });
 

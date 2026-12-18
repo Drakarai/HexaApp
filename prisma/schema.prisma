@@ -69,6 +69,7 @@ model User {
    */
   palmaresOcultos  String[] @default([])
   createdAt        DateTime @default(now())
+  avisos           SuscripcionDeAvisos[]
 
   participations         Participant[]
   notes                  Note[]
@@ -398,6 +399,13 @@ model Capture {
    */
   habilidad     String?
   habilidadMega String?
+  /**
+   * El **nivel** que tenía en la partida la última vez que se leyó; sin leerla
+   * no se sabe. No es parte de la ficha de combate (los combates se juegan al
+   * nivel del level cap): sirve para que la exportación a Showdown se niegue
+   * si alguno del equipo se pasa del cap de la jornada que se debe.
+   */
+  nivel         Int?
   createdAt     DateTime @default(now())
 
   participant Participant    @relation(fields: [participantId], references: [id], onDelete: Cascade)
@@ -2391,4 +2399,25 @@ model PremioDePuesto {
   createdAt     DateTime @default(now())
 
   @@index([competitionId, matchdayId])
+}
+
+/**
+ * Un dispositivo que ha pedido **avisos al móvil** (notificaciones push): la
+ * dirección a la que el servidor manda el aviso y las dos claves con las que
+ * lo cifra, tal como las da el navegador al suscribirse. Una por dispositivo;
+ * si el dispositivo deja de existir (el servicio contesta 404 o 410 al
+ * mandar), se borra sola. De momento solo se avisa de la GTS (ver
+ * `lib/avisos-push.ts`).
+ */
+model SuscripcionDeAvisos {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { estadoDeLaClave } from "@/lib/partida/oficial/firma-usum";
+import { estadoDeLosAvisos } from "@/lib/avisos-push";
 import { requireCreadorPage } from "@/lib/auth";
 import { PageHeader } from "@/components/page-header";
 import { medirOcupacion, pesar, PLAN_GRATIS } from "@/lib/ocupacion";
@@ -143,6 +144,7 @@ export default async function DiagnosticoPage({
 /** Lo de la base de datos: lo que tarda, lo que ocupa y dónde está cada cosa */
 async function BaseDeDatos() {
   const claveDePartidas = estadoDeLaClave();
+  const avisos = estadoDeLosAvisos();
   const [ida, conexion, ocupacion, copiasPesadas] = await Promise.all([
     medirIdaYVuelta(),
     Promise.resolve(leerConexion()),
@@ -376,6 +378,18 @@ async function BaseDeDatos() {
                   : "MAL — no es la clave buena (¿copiada a medias?)"
             }
             malo={claveDePartidas !== "bien"}
+          />
+          {/* Las de los avisos al móvil de la GTS: también en Vercel */}
+          <Dato
+            etiqueta="Claves de los avisos al móvil (AVISOS_CLAVE_PUBLICA y AVISOS_CLAVE_PRIVADA)"
+            valor={
+              avisos === "bien"
+                ? "puestas y válidas"
+                : avisos === "falta"
+                  ? "FALTAN — la GTS no manda avisos (lo demás funciona igual)"
+                  : "MAL — no son un par de claves válido (¿copiadas a medias?)"
+            }
+            malo={avisos !== "bien"}
           />
         </dl>
       </section>

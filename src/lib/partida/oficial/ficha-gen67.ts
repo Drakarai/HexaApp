@@ -1,4 +1,4 @@
-import { descifrar16, desordenar, textoUtf16, u16, u32 } from "./comun";
+import { CRECIMIENTO, descifrar16, desordenar, experienciaDelNivel, nivelPorExperiencia, textoUtf16, u16, u32 } from "./comun";
 import { leerPk67 } from "./gen67";
 import type { PokemonOficial } from "./comun";
 
@@ -13,45 +13,7 @@ import type { PokemonOficial } from "./comun";
  * Posiciones de PKHeX (`PK7`), como el resto de lectores; el código es nuestro.
  */
 
-/** El grupo de crecimiento de cada especie (1 a 1025), con los números de PokéAPI */
-export const CRECIMIENTO = "44444444422222244422222222224444443322332244422222222222211444444444444114442222222222222114442222222112222222113222222112222211111222222222211111111144444444442222333321123333224444332444434422222423222222423322414222211322311112222132222213111111114444444444222222222444444442211122661115554446632334311122112256466116622233344444555633226622555555243333134222444555131111111111111111444444444444224444444555522244222222236622343332222223421111441111221551114221222322241212322111111111111411444444444224442222222233444224442222344444422444444222224444422222222222222443344444422111222222222322224441112244411122222244222222111122111111111111111114444444442244422244222222222222222222222221122222222211113222222221111114444444442222222222222223222222222222224443112222311412222221111111111111111111111111111444444444224442223322222233444555222114422442211122222322222222211322211112111111111111111222421444444444225522222334444454441112244444422442223344444221112241444444431422222111111111111111111111111111111111125111111";
-
-/** La experiencia que hace falta para tener el nivel `n` en cada grupo */
-export function experienciaDelNivel(grupo: number, n: number): number {
-  if (n <= 1) return 0;
-  const c = n ** 3;
-  switch (grupo) {
-    case 1: // lento
-      return Math.floor((5 * c) / 4);
-    case 3: // rápido
-      return Math.floor((4 * c) / 5);
-    case 4: // parabólico
-      return Math.floor((6 * c) / 5 - 15 * n * n + 100 * n - 140);
-    case 5: // errático
-      if (n < 50) return Math.floor((c * (100 - n)) / 50);
-      if (n < 68) return Math.floor((c * (150 - n)) / 100);
-      if (n < 98) return Math.floor((c * Math.floor((1911 - 10 * n) / 3)) / 500);
-      return Math.floor((c * (160 - n)) / 100);
-    case 6: // fluctuante
-      if (n < 15) return Math.floor((c * (Math.floor((n + 1) / 3) + 24)) / 50);
-      if (n < 36) return Math.floor((c * (n + 14)) / 50);
-      return Math.floor((c * (Math.floor(n / 2) + 32)) / 50);
-    default: // medio
-      return c;
-  }
-}
-
-/**
- * El nivel por la experiencia, que es lo que guarda la caja (el nivel solo va
- * escrito en los del equipo). Null si la especie no está en la tabla.
- */
-export function nivelPorExperiencia(especie: number, experiencia: number): number | null {
-  const grupo = Number(CRECIMIENTO[especie - 1]);
-  if (!grupo) return null;
-  let nivel = 1;
-  while (nivel < 100 && experienciaDelNivel(grupo, nivel + 1) <= experiencia) nivel++;
-  return nivel;
-}
+export { CRECIMIENTO, experienciaDelNivel, nivelPorExperiencia };
 
 /** Las Poké Ball por su número en la 7ª */
 const BALLS = [

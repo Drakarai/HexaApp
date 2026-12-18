@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { avisar } from "@/lib/avisos-push";
 import { prisma } from "@/lib/db";
 import { requireCompetitionManager } from "@/lib/competition";
 import { requireUser } from "@/lib/auth";
@@ -36,6 +38,30 @@ import {
  */
 
 type Resultado = { error?: string; aviso?: string };
+
+/** Cómo se dice un pokémon en un aviso: «Pico (Pikipek)», o la especie si no tiene mote */
+const enAviso = (ficha: unknown) => {
+  const f = ficha as Partial<FichaDeGts> | null;
+  return f?.mote && f.especie ? `${f.mote} (${f.especie})` : (f?.especie ?? "un pokémon");
+};
+
+/**
+ * **El aviso al móvil** de algo de la GTS, a quien le toca enterarse (ver
+ * lib/avisos-push.ts). Va con `after`: se manda cuando la respuesta ya ha
+ * salido, para que tocar un botón no espere a los servidores de avisos.
+ */
+function avisarDeLaGts(participantIds: string[], titulo: string, cuerpo: string) {
+  after(async () => {
+    const quienes = await prisma.participant.findMany({
+      where: { id: { in: participantIds } },
+      select: { userId: true },
+    });
+    await avisar(
+      quienes.map((q) => q.userId),
+      { titulo, cuerpo, url: "/gts", etiqueta: "gts" },
+    );
+  });
+}
 
 async function conError(accion: () => Promise<Resultado>): Promise<Resultado> {
   try {
@@ -168,7 +194,7 @@ export async function ofrecerEnLaGtsAction(entrada: {
     assertVentanaAbierta(momento.ventanaDe(participant.id));
     const deposito = await prisma.gtsDeposito.findUnique({
       where: { id: String(entrada.depositoId ?? "") },
-      select: { id: true, competitionId: true, participantId: true, estado: true },
+      select: { id: true, competitionId: true, participantId: true, estado: true, ficha: true },
     });
     if (!deposito || deposito.competitionId !== locke.id || deposito.estado !== "abierto") {
       return { error: "Ese pokémon ya no está en la GTS." };
@@ -191,6 +217,11 @@ export async function ofrecerEnLaGtsAction(entrada: {
     await prisma.gtsOferta.create({
       data: { depositoId: deposito.id, participantId: participant.id, captureId, ficha, pk },
     });
+    avisarDeLaGts(
+      [deposito.participantId],
+      "Te ofrecen un intercambio",
+      `${participant.displayName} te ofrece a ${enAviso(ficha)} por tu ${enAviso(deposito.ficha)}.`,
+    );
     refrescar();
     return { aviso: `Oferta mandada: ${ficha.mote ?? ficha.especie}. Ahora decide quien lo puso.` };
   });
@@ -215,7 +246,7 @@ export async function rechazarOfertaDeLaGtsAction(ofertaId: string): Promise<Res
   return conError(async () => {
     const oferta = await prisma.gtsOferta.findUnique({
       where: { id: String(ofertaId ?? "") },
-      select: { id: true, deposito: { select: { participantId: true } } },
+      select: { id: true, participantId: true, ficha: true, deposito: { select: { participantId: true, ficha: true } } },
     });
     if (!oferta) return { error: "Esa oferta ya no existe." };
     await assertPuedeTocarLaCaja(oferta.deposito.participantId);
@@ -224,6 +255,11 @@ export async function rechazarOfertaDeLaGtsAction(ofertaId: string): Promise<Res
       data: { estado: "rechazada", resueltaEl: new Date() },
     });
     if (!hecho.count) return { error: "Esa oferta ya está resuelta." };
+    avisarDeLaGts(
+      [oferta.participantId],
+      "Oferta rechazada",
+      `No han querido a ${enAviso(oferta.ficha)} por ${enAviso(oferta.deposito.ficha)}. No gastas boleto.`,
+    );
     refrescar();
     return { aviso: "Oferta rechazada." };
   });
@@ -291,6 +327,11 @@ export async function aceptarOfertaDeLaGtsAction(ofertaId: string): Promise<Resu
     await cerrarLoDemas(oferta.depositoId, oferta.id, [oferta.deposito.captureId, oferta.captureId]);
 
     if (locke.gtsVeto) {
+      avisarDeLaGts(
+        [oferta.participantId],
+        "Oferta aceptada",
+        `Han aceptado a ${enAviso(oferta.ficha)} por ${enAviso(oferta.deposito.ficha)}. Falta que la organización lo apruebe.`,
+      );
       refrescar();
       return { aviso: "Aceptada. Ahora la organización tiene que aprobar el intercambio." };
     }
@@ -302,6 +343,11 @@ export async function aceptarOfertaDeLaGtsAction(ofertaId: string): Promise<Resu
     }
     await prisma.gtsDeposito.update({ where: { id: oferta.depositoId }, data: { estado: "intercambiado" } });
     await registrar(locke.id, "gts", "Hace un intercambio en la GTS");
+    avisarDeLaGts(
+      [oferta.participantId],
+      "¡Intercambio hecho!",
+      `Han aceptado tu oferta: recibes a ${enAviso(oferta.deposito.ficha)} a cambio de ${enAviso(oferta.ficha)}.`,
+    );
     refrescar();
     return { aviso: "¡Intercambio hecho! Ya lo tienes en tu caja." };
   });
@@ -336,6 +382,11 @@ export async function resolverIntercambioDeLaGtsAction(ofertaId: string, aprobar
           data: { estado: oferta.deposito.checkpoint === momento.actual ? "abierto" : "caducado" },
         }),
       ]);
+      avisarDeLaGts(
+        [oferta.participantId, oferta.deposito.participantId],
+        "Intercambio vetado",
+        `La organización no ha aprobado el cambio de ${enAviso(oferta.deposito.ficha)} por ${enAviso(oferta.ficha)}. Nadie gasta boleto.`,
+      );
       refrescar();
       return { aviso: "Intercambio vetado: cada uno se queda con el suyo y nadie gasta boleto." };
     }
@@ -353,6 +404,11 @@ export async function resolverIntercambioDeLaGtsAction(ofertaId: string, aprobar
     }
     await prisma.gtsDeposito.update({ where: { id: oferta.depositoId }, data: { estado: "intercambiado" } });
     await registrar(oferta.deposito.competitionId, "gts", "Aprueba un intercambio de la GTS");
+    avisarDeLaGts(
+      [oferta.participantId, oferta.deposito.participantId],
+      "¡Intercambio hecho!",
+      `La organización ha aprobado el cambio de ${enAviso(oferta.deposito.ficha)} por ${enAviso(oferta.ficha)}.`,
+    );
     refrescar();
     return { aviso: "Intercambio aprobado y hecho." };
   });

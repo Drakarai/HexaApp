@@ -64,6 +64,8 @@ export type Foto = Prisma.CaptureGetPayload<{ select: typeof CAMPOS }> & {
   movimientos?: Prisma.JsonValue;
   habilidad?: string | null;
   habilidadMega?: string | null;
+  /** En la foto de leer la partida y en la de un intercambio: el nivel es del que estaba */
+  nivel?: number | null;
   /** Solo en la foto de leer la partida, que puede poner al día la fecha de captura */
   createdAt?: Date | string;
 };
