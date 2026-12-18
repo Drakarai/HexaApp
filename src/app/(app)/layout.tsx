@@ -440,6 +440,7 @@ export default async function AppLayout({
             {switcher}
           </div>
           {botonDeEdiciones}
+          <BuscadorRapido pantallas={pantallasParaBuscar} variante="lupa" />
           {companero ? <Companero datos={companero} tamano={30} /> : null}
           <Link href="/perfil" aria-label="Mi perfil">
             <Avatar

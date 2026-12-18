@@ -182,6 +182,25 @@ describe("lo de todos los días", () => {
     sinProblemas(problemas, "el buscador");
   });
 
+  test("en el móvil, la lupa de la cabecera abre el mismo buscador", async () => {
+    const hector = await entrar(navegador, "hector", MOVIL);
+    try {
+      await ir(hector.pagina, "/");
+      await hector.pagina.getByRole("button", { name: "Buscar", exact: true }).click();
+      const buscador = hector.pagina.getByRole("dialog", { name: "Buscador rápido" });
+      await buscador.getByLabel("Buscar").fill("rulet");
+      await buscador.getByRole("button", { name: /Ruleta/ }).click();
+      await hector.pagina.waitForURL(/\/ruleta/);
+      // Y con la ✕ se cierra sin ir a ningún sitio
+      await hector.pagina.getByRole("button", { name: "Buscar", exact: true }).click();
+      await buscador.getByRole("button", { name: "Cerrar" }).click();
+      await buscador.waitFor({ state: "detached" });
+      sinProblemas(hector.problemas, "el buscador del móvil");
+    } finally {
+      await hector.cerrar();
+    }
+  });
+
   test("marcar un gimnasio sube el tope al siguiente", async () => {
     const { pagina, problemas } = sesion;
     await ir(pagina, "/level-caps");

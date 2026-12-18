@@ -31,8 +31,14 @@ const plano = (texto: string) => texto.normalize("NFD").replace(/[̀-ͯ]/g, "").
  *
  * Las pantallas son las del menú, que ya sabe cuáles te tocan; lo demás se pide
  * al servidor al abrirlo (`buscadorAction`), con la privacidad de siempre.
+ *
+ * **En el móvil** es el mismo, con una lupa en la cabecera (`variante="lupa"`)
+ * en vez de la barra: la hoja sale pegada arriba, para que el teclado no tape
+ * los resultados, con las filas más altas para el dedo y una ✕ en lugar del
+ * «Esc». El atajo de teclado lo pone solo la barra: con las dos montadas a la
+ * vez (la que no toca está oculta), se abrirían dos.
  */
-export function BuscadorRapido({ pantallas }: { pantallas: Pantalla[] }) {
+export function BuscadorRapido({ pantallas, variante = "barra" }: { pantallas: Pantalla[]; variante?: "barra" | "lupa" }) {
   const router = useRouter();
   const [abierto, setAbierto] = useState(false);
   const [texto, setTexto] = useState("");
@@ -43,6 +49,7 @@ export function BuscadorRapido({ pantallas }: { pantallas: Pantalla[] }) {
 
   // El atajo vale en toda la aplicación
   useEffect(() => {
+    if (variante !== "barra") return;
     const alTeclear = (evento: KeyboardEvent) => {
       if ((evento.ctrlKey || evento.metaKey) && evento.key.toLowerCase() === "k") {
         evento.preventDefault();
@@ -51,7 +58,7 @@ export function BuscadorRapido({ pantallas }: { pantallas: Pantalla[] }) {
     };
     document.addEventListener("keydown", alTeclear);
     return () => document.removeEventListener("keydown", alTeclear);
-  }, []);
+  }, [variante]);
 
   // Al abrir: a escribir, y lo del locke recién pedido (puede haber cambiado desde la última vez)
   useEffect(() => {
@@ -122,20 +129,31 @@ export function BuscadorRapido({ pantallas }: { pantallas: Pantalla[] }) {
   let indice = -1;
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setAbierto(true)}
-        className="flex w-full items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-slate-400 transition hover:border-white/20 hover:text-slate-200"
-      >
-        <Icono emoji="🔍" />
-        <span className="flex-1 text-left">Buscar…</span>
-        <kbd className="rounded border border-white/15 px-1.5 text-[10px] text-slate-500">Ctrl K</kbd>
-      </button>
+      {variante === "lupa" ? (
+        <button
+          type="button"
+          onClick={() => setAbierto(true)}
+          aria-label="Buscar"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-300 transition active:bg-white/10"
+        >
+          <Icono emoji="🔍" />
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setAbierto(true)}
+          className="flex w-full items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-slate-400 transition hover:border-white/20 hover:text-slate-200"
+        >
+          <Icono emoji="🔍" />
+          <span className="flex-1 text-left">Buscar…</span>
+          <kbd className="rounded border border-white/15 px-1.5 text-[10px] text-slate-500">Ctrl K</kbd>
+        </button>
+      )}
 
       {abierto
         ? createPortal(
             <div
-              className="fixed inset-0 z-[85] flex items-start justify-center bg-black/60 px-4 pt-[12vh] backdrop-blur-sm"
+              className="fixed inset-0 z-[85] flex items-start justify-center bg-black/60 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-sm lg:px-4 lg:pt-[12vh]"
               onClick={() => setAbierto(false)}
             >
               <div
@@ -157,13 +175,21 @@ export function BuscadorRapido({ pantallas }: { pantallas: Pantalla[] }) {
                       setElegido(0);
                     }}
                     placeholder="Una pantalla, un jugador, una ruta, un pokémon…"
-                    className="w-full bg-transparent py-3.5 text-sm text-white outline-none placeholder:text-slate-500"
+                    className="w-full bg-transparent py-3.5 text-base text-white outline-none placeholder:text-slate-500 lg:text-sm"
                     aria-label="Buscar"
                   />
-                  <kbd className="rounded border border-white/15 px-1.5 text-[10px] text-slate-500">Esc</kbd>
+                  <kbd className="hidden rounded border border-white/15 px-1.5 text-[10px] text-slate-500 lg:block">Esc</kbd>
+                  <button
+                    type="button"
+                    onClick={() => setAbierto(false)}
+                    aria-label="Cerrar"
+                    className="-mr-1 flex h-9 w-9 shrink-0 items-center justify-center text-slate-400 lg:hidden"
+                  >
+                    ✕
+                  </button>
                 </div>
 
-                <ul ref={lista} className="max-h-[55vh] overflow-y-auto p-2">
+                <ul ref={lista} className="max-h-[42vh] overflow-y-auto p-2 lg:max-h-[55vh]">
                   {resultados.map(({ grupo, items }) => (
                     <li key={grupo.tipo}>
                       <p className="px-2 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
@@ -181,7 +207,7 @@ export function BuscadorRapido({ pantallas }: { pantallas: Pantalla[] }) {
                                 onMouseEnter={() => setElegido(i)}
                                 onClick={() => ir(r)}
                                 className={cx(
-                                  "flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm transition",
+                                  "flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-sm transition lg:py-1.5",
                                   i === elegido ? "bg-brand-600/25 text-white" : "text-slate-300",
                                 )}
                               >
@@ -196,7 +222,7 @@ export function BuscadorRapido({ pantallas }: { pantallas: Pantalla[] }) {
                                   {r.texto}
                                   {r.detalle ? <span className="text-slate-500"> · {r.detalle}</span> : null}
                                 </span>
-                                {i === elegido ? <span className="text-xs text-slate-500">↵</span> : null}
+                                {i === elegido ? <span className="hidden text-xs text-slate-500 lg:inline">↵</span> : null}
                               </button>
                             </li>
                           );
